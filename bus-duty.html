@@ -314,16 +314,22 @@ render();
 // ---------- Teachers tab ----------
 (() => {
   // Built-in list, in release order (by grade level). Used whenever the phone has no saved list.
-  const DEFAULT_TEACHERS = ["Smith","Prewitt","Campbell","Brawner","Allen","Alshouse","McClure","Blades","Ngere",
+  const DEFAULT_TEACHERS = ["Smith","Prewitt","Campbell","Brawner","Allen","Allshouse","McClure","Blades","James",
     "Pelczar","Vetter","Nunziata","Anderson","Grimes","Flora","Roberts","Miller","Berghoefer","Thompson","Ovais",
     "Coleman","Giorsetto"];
   // teachers: ["Smith",...]   checked: {date:"YYYY-MM-DD", names:{Smith: ts}}
+  // Name changes applied to lists already saved on a phone (old name -> new name)
+  const RENAMES = {Ngere:"James", Alshouse:"Allshouse"};
   let teachers = [], checked = {date:"", names:{}}, editing = false;
 
   function save(){try{localStorage.setItem("teachercheckoff",JSON.stringify({teachers,checked}))}catch{}}
   function load(){
     try{const r=JSON.parse(localStorage.getItem("teachercheckoff"));if(r){teachers=r.teachers||[];checked=r.checked||checked}}catch{}
     if (!teachers.length) teachers = [...DEFAULT_TEACHERS];
+    teachers = teachers.map(t => RENAMES[t] || t).filter((t, i, a) => a.indexOf(t) === i);
+    for (const [from, to] of Object.entries(RENAMES)) {
+      if (from in checked.names) { checked.names[to] = checked.names[from]; delete checked.names[from]; }
+    }
   }
 
   // A new day starts with nobody checked off
